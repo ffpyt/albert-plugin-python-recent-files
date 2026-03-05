@@ -19,7 +19,7 @@ This Albert plugin implementation includes:
     - Reveal in file manager
 
 5. **Configuration**:
-    - Default MIME type filter
+    - Global exclude patterns
     - Result limit
 
 ## Usage Examples
@@ -34,13 +34,27 @@ This Albert plugin implementation includes:
 
 ## Installation
 
-### Requirements
-
-This plugin requires PyGObject (the `gi` module) to access GTK's recent files manager:
+1. This plugin requires PyGObject (the `gi` module) to access GTK's recent files manager:
 
 ```bash
-python -m pip install PyGObject
+# Activate Albert's virtual environment
+source ~/.local/share/albert/python/venv/bin/activate
+
+# Install PyGObject in Albert's venv
+pip install PyGObject
+
+# Deactivate the venv
+deactivate
 ```
+
+2. Git clone this repository into your Albert extensions folder:
+
+```bash
+git clone <todo-url> ~/.local/share/albert/python/plugins/recent-files
+```
+
+3. Restart Albert
+4. Enable the plugin under Settings -> Plugins -> Recent-Files 
 
 # Credits
 
