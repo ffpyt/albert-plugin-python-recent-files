@@ -222,9 +222,9 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
                         subtext=f"{file_path} ({mime_type})" if mime_type else file_path,
                         icon_factory=make_icon_factory(file_path),
                         actions=[
-                            Action("open", "Open file", make_open_action(file_path)),
-                            Action("copy", "Copy path", make_copy_action(file_path)),
-                            Action("reveal", "Show in file manager", make_reveal_action(file_path)),
+                            Action("open", "Open with default application", make_open_action(str(file_path))),
+                            Action("copy", "Copy path to clipboard", make_copy_action(str(file_path))),
+                            Action("reveal", "Reveal in file browser", make_reveal_action(file_path)),
                         ],
                     )
                 )
