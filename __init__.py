@@ -47,7 +47,8 @@ def is_path_excluded(path: PurePath, excluded_patterns: List[str]) -> bool:
 
 def search_recent_files(search_term: str = "", mime_type: Optional[str] = None) -> List:
     """
-    Search recent files using Gtk.RecentManager
+    Search recent files using Gtk.RecentManager.
+    Filters out non-existing files and folders.
 
     :param search_term: Search term to filter files by URI
     :param mime_type: MIME type filter (supports wildcards like 'image/*')
@@ -78,6 +79,12 @@ def search_recent_files(search_term: str = "", mime_type: Optional[str] = None) 
         search_lower = search_term.lower()
         recent_files = [f for f in recent_files if search_lower in f.get_uri().lower()]
 
+    recent_files = [
+        f
+        for f in recent_files
+        # remove non-existing files and folders
+        if Path(f.get_uri_display()).exists()
+    ]
     # Sort by most recently visited
     return sorted(recent_files, key=lambda x: x.get_visited(), reverse=True)
 
@@ -183,20 +190,10 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
                 if len(items) >= self.limit:
                     break
 
-                uri = recent_file.get_uri()
+                uri_display = recent_file.get_uri_display()
+                file_path = Path(uri_display)
                 display_name = recent_file.get_display_name()
                 mime_type = recent_file.get_mime_type()
-
-                # Convert URI to path for local files
-                if uri.startswith('file://'):
-                    file_path = uri[7:]  # Remove 'file://' prefix
-                else:
-                    file_path = uri
-
-                path_obj = Path(file_path)
-                if not path_obj.exists():
-                    # removed path
-                    continue
 
                 # Check if path should be excluded
                 if is_path_excluded(PurePath(file_path), self.exclude_patterns):
@@ -225,8 +222,8 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
                 # Create item
                 items.append(
                     StandardItem(
-                        id=uri,
-                        text=display_name if display_name else path_obj.name,
+                        id=uri_display,
+                        text=display_name if display_name else file_path.name,
                         subtext=f"{file_path} ({mime_type})" if mime_type else file_path,
                         icon_factory=make_icon_factory(file_path),
                         actions=[
