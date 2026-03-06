@@ -35,7 +35,7 @@ md_platforms = ["Linux"]
 
 def get_mime_type_icon(mime_type: str) -> Icon:
     """Get an appropriate icon based on MIME type"""
-    if not mime_type:
+    if mime_type in [None, ""]:
         return Icon.theme("text-x-generic")
 
     # Map MIME types to icon themes
@@ -78,7 +78,7 @@ def search_recent_files(search_term: str = "", mime_type: Optional[str] = None) 
     :return: List of recent file items sorted by visit date
     """
     recent_manager = Gtk.RecentManager.get_default()
-    recent_files = recent_manager.get_items()
+    recent_files = recent_manager.get_items()  # type: List[Gtk.RecentItem]
 
     if not recent_files:
         return []
@@ -88,7 +88,9 @@ def search_recent_files(search_term: str = "", mime_type: Optional[str] = None) 
         type_part, _, subtype_part = mime_type.partition('/')
         filtered_files = []
         for file in recent_files:
+            # e.g. "image/png", "application/pdf", "text/plain""
             file_mime = file.get_mime_type()
+
             if file_mime:
                 # Exact match or wildcard match
                 if mime_type == file_mime or (subtype_part == '*' and file_mime.startswith(f"{type_part}/")):
@@ -163,6 +165,7 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
         try:
             # Parse filter modifiers from query
             query = context.query.strip()
+            info(f"Query:{query}")
             mime_filter = None
 
             # Check for filter modifiers at the start of query
@@ -181,6 +184,9 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
             elif query.startswith('f '):
                 mime_filter = 'text/*'
                 query = query[2:].strip()
+
+            if mime_filter is not None:
+                warning(f"Filtering by MIME type: {mime_filter}")
 
             recent_files = search_recent_files(search_term=query, mime_type=mime_filter)
 
@@ -217,19 +223,31 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
 
                 path_obj = Path(file_path)
 
+                # Create icon factory with proper closure
+                def make_icon_factory(mt):
+                    return lambda: get_mime_type_icon(mt)
+
+                # Create action callbacks with proper closure
+                def make_open_action(p):
+                    return lambda: openUrl(f"file://{p}")
+
+                def make_copy_action(p):
+                    return lambda: setClipboardText(p)
+
+                def make_reveal_action(p):
+                    return lambda: runDetachedProcess(["xdg-open", str(Path(p).parent)])
+
                 # Create item
                 items.append(
                     StandardItem(
                         id=uri,
                         text=display_name if display_name else path_obj.name,
                         subtext=f"{file_path} ({mime_type})" if mime_type else file_path,
-                        icon_factory=lambda m=mime_type: get_mime_type_icon(m),
+                        icon_factory=make_icon_factory(mime_type),
                         actions=[
-                            Action("open", "Open file with default application", lambda p=file_path: openUrl(f"file://{p}")),
-                            Action("reveal", "Reveal in file browser",
-                                   lambda p=file_path: runDetachedProcess(["xdg-open", str(Path(p).parent)])),
-                            Action("copy-file-path", "Copy file path to clipboard", lambda p=file_path: setClipboardText(p)),
-
+                            Action("open", "Open file", make_open_action(file_path)),
+                            Action("copy", "Copy path", make_copy_action(file_path)),
+                            Action("reveal", "Show in file manager", make_reveal_action(file_path)),
                         ],
                     )
                 )
