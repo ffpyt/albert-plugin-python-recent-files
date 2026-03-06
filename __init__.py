@@ -119,6 +119,16 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
     def defaultTrigger(self):
         return "rf "
 
+    def synopsis(self, query: str) -> str:
+        """
+        Returns the input hint for the given **query**.
+        The returned string will be displayed in the input line if space permits.
+        """
+        recent_files = self.query_recent_files(query)
+        if len(recent_files) > 0:
+            return f"Found {len(recent_files)} items."
+        return ""
+
     @property
     def exclude_patterns(self):
         return self._exclude_patterns
