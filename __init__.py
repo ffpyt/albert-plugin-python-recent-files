@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from pathlib import Path, PurePath
-from typing import List, Optional, Generator
+from typing import List, Optional, Generator, Callable
 import fnmatch
 import os
 import sys
@@ -31,30 +31,6 @@ md_authors = ["@TODO"]
 md_maintainers = ["@TODO"]
 md_credits = ["@cardoprimo"]
 md_platforms = ["Linux"]
-
-
-def get_mime_type_icon(mime_type: str) -> Icon:
-    """Get an appropriate icon based on MIME type"""
-    if mime_type in [None, ""]:
-        return Icon.theme("text-x-generic")
-
-    # Map MIME types to icon themes
-    if mime_type.startswith("image/"):
-        return Icon.theme("image-x-generic")
-    elif mime_type.startswith("video/"):
-        return Icon.theme("video-x-generic")
-    elif mime_type.startswith("audio/"):
-        return Icon.theme("audio-x-generic")
-    elif mime_type.startswith("text/"):
-        return Icon.theme("text-x-generic")
-    elif "pdf" in mime_type:
-        return Icon.theme("application-pdf")
-    elif mime_type.startswith("application/"):
-        return Icon.theme("application-x-generic")
-    elif "directory" in mime_type or "folder" in mime_type:
-        return Icon.theme("folder")
-    else:
-        return Icon.theme("text-x-generic")
 
 
 def is_path_excluded(path: PurePath, excluded_patterns: List[str]) -> bool:
@@ -217,15 +193,24 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
                 else:
                     file_path = uri
 
+                path_obj = Path(file_path)
+                if not path_obj.exists():
+                    # removed path
+                    continue
+
                 # Check if path should be excluded
                 if is_path_excluded(PurePath(file_path), self.exclude_patterns):
                     continue
 
-                path_obj = Path(file_path)
+                def make_icon_factory(path: str | Path):
+                    path = Path(path)
 
-                # Create icon factory with proper closure
-                def make_icon_factory(mt):
-                    return lambda: get_mime_type_icon(mt)
+                    if path.is_dir():
+                        return lambda: Icon.standard(Icon.StandardIconType.DirIcon)
+                    elif path.is_file():
+                        return lambda: Icon.fileType(str(path))
+                    else:
+                        return lambda: Icon.standard(Icon.StandardIconType.MessageBoxQuestion)
 
                 # Create action callbacks with proper closure
                 def make_open_action(p):
@@ -243,7 +228,7 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
                         id=uri,
                         text=display_name if display_name else path_obj.name,
                         subtext=f"{file_path} ({mime_type})" if mime_type else file_path,
-                        icon_factory=make_icon_factory(mime_type),
+                        icon_factory=make_icon_factory(file_path),
                         actions=[
                             Action("open", "Open file", make_open_action(file_path)),
                             Action("copy", "Copy path", make_copy_action(file_path)),
