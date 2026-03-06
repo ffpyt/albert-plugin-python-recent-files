@@ -29,9 +29,6 @@ This Albert plugin implementation includes:
 - `rf v movie` - Show recent video files containing "movie" in the path
 - `rf i screenshot` - Show recent images with "screenshot" in the path
 
-## TODO: Add Screenshots or GIFs
-
-
 ## Installation
 
 1. This plugin requires PyGObject (the `gi` module) to access GTK's recent files manager:
