@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-
 from pathlib import Path, PurePath
 from typing import List, Optional
 import fnmatch
 import os
+import sys
 from albert import *
 
 try:
@@ -11,7 +11,12 @@ try:
 
     gi.require_version('Gtk', '3.0')
     from gi.repository import Gtk
-except ImportError:
+except ImportError as e:
+    critical(f"Failed to import PyGObject: {e}")
+    critical(f"Python version: {sys.version}")
+    critical(f"Python executable: {sys.executable}")
+    critical(f"Python path: {sys.path}")
+
     raise ImportError("PyGObject (gi) is required. Install it with: pip install PyGObject")
 
 md_iid = "5.0"
