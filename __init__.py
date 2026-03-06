@@ -140,7 +140,7 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
 
         try:
             # Parse filter modifiers from query
-            query = context.query.strip()
+            query = context.query.lstrip()
             info(f"Query:{query}")
             mime_filter = None
 
