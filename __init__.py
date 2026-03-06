@@ -33,6 +33,14 @@ md_credits = ["@cardoprimo"]
 md_platforms = ["Linux"]
 
 
+FILTER_MODIFIER_TO_MIME_TYPE = {
+    "d ": "inode/directory",
+    "v ": "video/*",
+    "a ": "audio/*",
+    "i ": "image/*",
+    "f ": "text/*",
+}
+
 def is_path_excluded(path: PurePath, excluded_patterns: List[str]) -> bool:
     """Check if path matches any of the excluded patterns."""
     path_str = str(path)
@@ -147,31 +155,8 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
 
         try:
             # Parse filter modifiers from query
-            query = context.query.lstrip()
-            info(f"Query:{query}")
-            mime_filter = None
-
-            # Check for filter modifiers at the start of query
-            if query.startswith('d '):
-                mime_filter = 'inode/directory'
-                query = query[2:].strip()
-            elif query.startswith('v '):
-                mime_filter = 'video/*'
-                query = query[2:].strip()
-            elif query.startswith('a '):
-                mime_filter = 'audio/*'
-                query = query[2:].strip()
-            elif query.startswith('i '):
-                mime_filter = 'image/*'
-                query = query[2:].strip()
-            elif query.startswith('f '):
-                mime_filter = 'text/*'
-                query = query[2:].strip()
-
-            if mime_filter is not None:
-                warning(f"Filtering by MIME type: {mime_filter}")
-
-            recent_files = search_recent_files(search_term=query, mime_type=mime_filter)
+            query = context.query
+            recent_files = self.query_recent_files(query)
 
             if not recent_files:
                 items.append(
@@ -255,6 +240,25 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
             )
 
         yield items
+
+
+    def query_recent_files(self, query: str) -> list[Gtk.RecentItem]:
+        """
+        Runs a query against the recent files manager.
+
+        Returns an already sorted and filtered list of recent files.
+        ATTENTION: Has not yet filtered non-existing files.
+        """
+        query = query.lstrip()
+        # Check for filter modifiers at the start of query
+        first_letters = query[:2]
+        mime_filter = FILTER_MODIFIER_TO_MIME_TYPE.get(first_letters, None)
+
+        if mime_filter is not None:
+            query = query[2:].strip()
+
+        recent_files = search_recent_files(search_term=query, mime_type=mime_filter)
+        return recent_files
 
     def configWidget(self):
         return [
