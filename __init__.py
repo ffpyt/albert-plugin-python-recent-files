@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 from pathlib import Path, PurePath
-from typing import List, Optional
+from typing import List, Optional, Generator
 import fnmatch
 import os
 import sys
 from albert import *
+
 
 try:
     import gi
@@ -155,13 +156,13 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
         self._limit = value
         self.writeConfig('limit', value)
 
-    def items(self, ctx):
+    def items(self, context: QueryContext) -> Generator[List[Item]]:
         """Generate items for the query"""
         items = []
 
         try:
             # Parse filter modifiers from query
-            query = ctx.query.strip()
+            query = context.query.strip()
             mime_filter = None
 
             # Check for filter modifiers at the start of query
