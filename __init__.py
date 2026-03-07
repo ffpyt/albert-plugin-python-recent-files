@@ -25,10 +25,10 @@ md_version = "0.0.1"
 md_name = "Recent-Files"
 md_description = "Access recent files"
 md_license = "MIT"
-md_url = "TODO"
-md_readme_url = "TODO"
-md_authors = ["@TODO"]
-md_maintainers = ["@TODO"]
+md_url = "https://github.com/ffpyt/albert-plugin-python-recent-files"
+md_readme_url = "https://github.com/ffpyt/albert-plugin-python-recent-files/blob/master/README.md"
+md_authors = ["@ffpyt"]
+md_maintainers = ["@ffpyt"]
 md_credits = ["@cardoprimo"]
 md_platforms = ["Linux"]
 

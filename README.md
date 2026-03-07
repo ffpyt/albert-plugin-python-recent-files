@@ -47,11 +47,13 @@ deactivate
 2. Git clone this repository into your Albert extensions folder:
 
 ```bash
-git clone <todo-url> ~/.local/share/albert/python/plugins/recent-files
+git clone https://github.com/ffpyt/albert-plugin-python-recent-files.git ~/.local/share/albert/python/plugins/recent-files
 ```
 
 3. Restart Albert
 4. Enable the plugin under Settings -> Plugins -> Recent-Files 
+
+As of now, this plugin was only tested on Linux (specifically CachyOS 6.19.3-2 running GNOME 49.4 (Wayland)).
 
 # Credits
 
